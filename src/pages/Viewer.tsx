@@ -75,6 +75,20 @@ const Viewer = () => {
     return `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(url)}`;
   };
 
+  const extractSlideId = (url: string): string => {
+    try {
+      const match = url.match(/presentation\/d\/([^\/]+)/);
+      return match ? match[1] : '';
+    } catch {
+      return '';
+    }
+  };
+
+  const getSlidesEmbedUrl = (url: string): string => {
+    const slideId = extractSlideId(url);
+    return `https://docs.google.com/presentation/d/${slideId}/embed?start=false&loop=false&delayms=3000`;
+  };
+
   if (loading || !section) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
@@ -127,6 +141,12 @@ const Viewer = () => {
               className="w-full h-full min-h-[400px] md:min-h-[600px]"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen
+            />
+          ) : section.type === 'slides' ? (
+            <iframe
+              src={getSlidesEmbedUrl(section.url)}
+              title={section.name}
+              className="w-full h-full min-h-[400px] md:min-h-[600px]"
             />
           ) : (
             <iframe
