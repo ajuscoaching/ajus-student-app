@@ -1,7 +1,7 @@
 export interface Section {
   id: string;
   name: string;
-  type: 'youtube' | 'pdf';
+  type: 'youtube' | 'pdf' | 'slides';
   url: string;
 }
 
