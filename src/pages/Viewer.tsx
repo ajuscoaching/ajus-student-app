@@ -24,12 +24,19 @@ const Viewer = () => {
       return;
     }
 
-    // Find the selected section
-    const module = data.modules.find((m) => m.id === selection.module);
-    const classItem = module?.classes.find((c) => c.id === selection.class);
-    const subject = classItem?.subjects.find((s) => s.id === selection.subject);
-    const chapter = subject?.chapters.find((ch) => ch.id === selection.chapter);
-    const foundSection = chapter?.sections.find((s) => s.id === selection.section);
+    // Find the selected chapter (FLAT model)
+const chapter = data.chapters.find(
+  (ch) =>
+    ch.module === selection.module &&
+    ch.class === selection.class &&
+    ch.subject === selection.subject &&
+    ch.chapter === selection.chapter
+);
+
+// Find the selected section by NAME
+const foundSection = chapter?.sections.find(
+  (s) => s.name === selection.section
+);
 
     if (!foundSection) {
       toast.error('Section not found');

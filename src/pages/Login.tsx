@@ -27,43 +27,41 @@ const Login = () => {
 
     setLoading(true);
 
-    try {
-      const response = await fetchStudentData(studentId.trim(), rollNo.trim());
+try {
+  const response = await fetchStudentData(
+    studentId.trim(),
+    rollNo.trim()
+  );
 
-      if (response.error) {
-        toast.error(response.error);
-        setLoading(false);
-        return;
-      }
+  console.log("LOGIN API RESPONSE =", response);
 
-      if (response.data) {
-        const profile = {
-          id: studentId.trim(),
-          rollNo: rollNo.trim(),
-          name: name.trim() || undefined,
-        };
+  // Correct validation
+  if (!response.chapters || response.chapters.length === 0) {
+    toast.error('No data received from server');
+    return;
+  }
 
-        setProfile(profile);
-        setData(response.data);
+  const profile = {
+    id: studentId.trim(),
+    rollNo: rollNo.trim(),
+    name: name.trim() || undefined,
+  };
 
-        await logEvent({
-          studentId: profile.id,
-          event: 'LOGIN',
-          module: '',
-          class: '',
-          subject: '',
-          chapter: '',
-          section: '',
-        });
+  setProfile(profile);
+  setData(response);
 
-        toast.success('Login successful!');
-        navigate('/dashboard');
-      } else {
-        toast.error('No data received from server');
-      }
-    } catch (error) {
-      toast.error('An error occurred during login');
-    } finally {
+  await logEvent({
+    studentId: profile.id,
+    event: 'LOGIN',
+  });
+
+  toast.success('Login successful!');
+  navigate('/dashboard');
+
+} catch (error: any) {
+  toast.error(error.message || 'An error occurred during login');
+}
+ finally {
       setLoading(false);
     }
   };

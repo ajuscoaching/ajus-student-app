@@ -2,11 +2,8 @@ import axios from 'axios';
 import { GOOGLE_DATA_API, GOOGLE_LOG_API } from './config';
 import { StudentData } from '@/types/student';
 
-export interface ApiResponse {
-  success?: boolean;
-  error?: string;
-  data?: StudentData;
-}
+console.log("DATA API =", import.meta.env.VITE_GOOGLE_DATA_API);
+console.log("LOG API =", import.meta.env.VITE_GOOGLE_LOG_API);
 
 export interface LogEventPayload {
   studentId: string;
@@ -21,17 +18,22 @@ export interface LogEventPayload {
 export const fetchStudentData = async (
   studentId: string,
   rollNo: string
-): Promise<ApiResponse> => {
+): Promise<StudentData> => {
   try {
-    const response = await axios.get<ApiResponse>(
+    const response = await axios.get<StudentData>(
       `${GOOGLE_DATA_API}?student=${encodeURIComponent(studentId)}&roll=${encodeURIComponent(rollNo)}`
     );
+
+    if ((response.data as any).error) {
+      throw new Error((response.data as any).error);
+    }
+
     return response.data;
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error fetching student data:', error);
-    return {
-      error: 'Failed to fetch student data. Please try again.',
-    };
+    throw new Error(
+      error?.message || 'Failed to fetch student data. Please try again.'
+    );
   }
 };
 

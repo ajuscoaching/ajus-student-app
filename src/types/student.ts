@@ -1,32 +1,15 @@
 export interface Section {
-  id: string;
   name: string;
   type: 'youtube' | 'pdf' | 'slides';
   url: string;
 }
 
 export interface Chapter {
-  id: string;
-  name: string;
+  module: string;
+  class: string;
+  subject: string;
+  chapter: string;
   sections: Section[];
-}
-
-export interface Subject {
-  id: string;
-  name: string;
-  chapters: Chapter[];
-}
-
-export interface Class {
-  id: string;
-  name: string;
-  subjects: Subject[];
-}
-
-export interface Module {
-  id: string;
-  name: string;
-  classes: Class[];
 }
 
 export interface StudentProfile {
@@ -44,7 +27,10 @@ export interface StudentSelection {
 }
 
 export interface StudentData {
-  modules: Module[];
+  modules: string[];
+  classes: string[];
+  subjects: string[];
+  chapters: Chapter[];
 }
 
 export interface StudentContextType {
