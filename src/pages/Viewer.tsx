@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useStudent } from '@/context/StudentContext';
 import { Button } from '@/components/ui/button';
 import { logEvent } from '@/lib/api';
-import { ArrowLeft, CheckCircle2, Loader2 } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, ExternalLink, Loader2 } from 'lucide-react';
 import { Section } from '@/types/student';
 import { toast } from 'sonner';
 
@@ -79,7 +79,13 @@ const foundSection = chapter?.sections.find(
   };
 
   const getPdfViewerUrl = (url: string): string => {
-    return `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(url)}`;
+    const fileMatch = url.match(/drive\.google\.com\/file\/d\/([^/?#]+)/);
+    const idMatch = url.match(/drive\.google\.com\/.*[?&]id=([\w-]+)/);
+    const driveId = fileMatch?.[1] ?? idMatch?.[1];
+    const pdfUrl = driveId
+      ? `https://drive.google.com/uc?id=${driveId}&export=download`
+      : url;
+    return `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(pdfUrl)}`;
   };
 
   const extractSlideId = (url: string): string => {
@@ -124,6 +130,18 @@ const foundSection = chapter?.sections.find(
               {section.name}
             </h1>
 
+            {section.type === 'pdf' && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => window.open(section.url, '_blank', 'noopener,noreferrer')}
+                className="text-slate-200 hover:text-white hover:bg-slate-800"
+              >
+                <ExternalLink className="w-4 h-4 sm:mr-2" />
+                <span className="hidden sm:inline">Open</span>
+              </Button>
+            )}
+
             <Button
               variant="default"
               size="sm"
@@ -155,12 +173,16 @@ const foundSection = chapter?.sections.find(
               title={section.name}
               className="w-full h-full min-h-[400px] md:min-h-[600px]"
             />
-          ) : (
+          ) : section.type === 'pdf' ? (
             <iframe
               src={getPdfViewerUrl(section.url)}
               title={section.name}
               className="w-full h-full min-h-[400px] md:min-h-[600px]"
             />
+          ) : (
+            <div className="w-full h-full min-h-[400px] md:min-h-[600px] flex items-center justify-center text-slate-400">
+              Unsupported content type: {section.type}
+            </div>
           )}
         </div>
       </div>
