@@ -61,6 +61,14 @@ export default defineConfig(({ mode }) => ({
               cacheName: 'google-docs-cache',
               networkTimeoutSeconds: 10
             }
+          },
+          {
+            urlPattern: /^https:\/\/drive\.google\.com\/.*/i,
+            handler: 'NetworkFirst',
+            options: {
+              cacheName: 'google-drive-cache',
+              networkTimeoutSeconds: 10
+            }
           }
         ]
       }

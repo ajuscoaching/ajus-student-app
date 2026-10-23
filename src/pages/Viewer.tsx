@@ -78,6 +78,10 @@ const foundSection = chapter?.sections.find(
     return videoId ? `https://www.youtube.com/embed/${videoId}` : url;
   };
 
+  // viewerng is the current-generation Drive viewer (also used by Gmail on
+  // mobile). Unlike the legacy docs.google.com/gview embed, it renders fine
+  // on phones: iframe navigations are allowed and Google's servers fetch the
+  // file, so no third-party cookies or CORS are needed.
   const getPdfViewerUrl = (url: string): string => {
     const fileMatch = url.match(/drive\.google\.com\/file\/d\/([^/?#]+)/);
     const idMatch = url.match(/drive\.google\.com\/.*[?&]id=([\w-]+)/);
@@ -85,7 +89,7 @@ const foundSection = chapter?.sections.find(
     const pdfUrl = driveId
       ? `https://drive.google.com/uc?id=${driveId}&export=download`
       : url;
-    return `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(pdfUrl)}`;
+    return `https://drive.google.com/viewerng/viewer?embedded=true&url=${encodeURIComponent(pdfUrl)}`;
   };
 
   const extractSlideId = (url: string): string => {
